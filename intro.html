@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IIMB · Advanced Statistics · Term II</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:       #0a0a0a;
+  --surface:  #111111;
+  --border:   #1e1e1e;
+  --text:     #e8e6e0;
+  --muted:    #4a4a4a;
+  --accent:   #c8a96e;
+  --accent-dim: rgba(200,169,110,0.10);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ── */
+#cur {
+  position: fixed;
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+}
+#cur-ring {
+  position: fixed;
+  width: 28px; height: 28px;
+  border: 1px solid rgba(200,169,110,0.35);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: width .25s, height .25s, border-color .25s;
+}
+.ring-expand { width: 48px !important; height: 48px !important; border-color: var(--accent) !important; }
+
+/* ── NOISE ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ── NAV ── */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 48px;
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  animation: up .7s .1s forwards;
+}
+.nav-brand {
+  font-family: 'Syne Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.nav-right {
+  font-family: 'Syne Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 100px 48px 80px;
+  max-width: 900px;
+  position: relative;
+}
+
+.hero-tag {
+  font-family: 'Syne Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: up .7s .3s forwards;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hero-tag::before {
+  content: '';
+  display: block;
+  width: 24px; height: 1px;
+  background: var(--muted);
+}
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(52px, 8vw, 108px);
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--text);
+  margin-bottom: 40px;
+}
+.hero-title .t1 { opacity: 0; animation: up .8s .4s forwards; display: block; }
+.hero-title .t2 {
+  opacity: 0; animation: up .8s .55s forwards; display: block;
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+.hero-title .t3 { opacity: 0; animation: up .8s .7s forwards; display: block; }
+
+.hero-line {
+  width: 0; height: 1px;
+  background: var(--border);
+  margin-bottom: 40px;
+  animation: grow 1s .9s forwards;
+}
+
+.hero-meta {
+  display: flex;
+  gap: 48px;
+  opacity: 0;
+  animation: up .7s 1s forwards;
+}
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.meta-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -.02em;
+}
+.meta-label {
+  font-family: 'Syne Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-cta {
+  margin-top: 56px;
+  opacity: 0;
+  animation: up .7s 1.15s forwards;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Syne Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-decoration: none;
+  padding: 14px 24px;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: none;
+  transition: border-color .3s, color .3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent-dim);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s cubic-bezier(.77,0,.175,1);
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:hover::before { transform: scaleX(1); }
+.btn-arrow { transition: transform .3s; display: inline-block; }
+.btn:hover .btn-arrow { transform: translateX(4px); }
+
+/* ── SECTION DIVIDER ── */
+.section-div {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0 48px;
+}
+
+/* ── MODULES ── */
+.modules-wrap {
+  padding: 80px 48px;
+}
+
+.sec-label {
+  font-family: 'Syne Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 48px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sec-label::after {
+  content: '';
+  flex: 1;
+  max-width: 48px;
+  height: 1px;
+  background: var(--border);
+}
+
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--border);
+}
+
+/* ── ACTIVE MODULE ── */
+.mod {
+  background: var(--bg);
+  padding: 48px 40px;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  transition: background .35s;
+  opacity: 0;
+  transform: translateY(16px);
+  text-decoration: none;
+  display: block;
+  color: inherit;
+}
+.mod.visible {
+  animation: up .6s forwards;
+}
+.mod:nth-child(2).visible { animation-delay: .08s; }
+.mod:nth-child(3).visible { animation-delay: .16s; }
+.mod:nth-child(4).visible { animation-delay: .24s; }
+
+.mod::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent-dim);
+  opacity: 0;
+  transition: opacity .35s;
+}
+.mod:not(.mod--soon):hover { background: var(--surface); }
+.mod:not(.mod--soon):hover::before { opacity: 1; }
+
+.mod-index {
+  font-family: 'Syne Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  color: var(--muted);
+  margin-bottom: 28px;
+  transition: color .3s;
+}
+.mod:not(.mod--soon):hover .mod-index { color: var(--accent); }
+
+.mod-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--text);
+  margin-bottom: 16px;
+  line-height: 1.15;
+}
+
+.mod-sub {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.55;
+  transition: color .3s;
+}
+.mod:not(.mod--soon):hover .mod-sub { color: rgba(232,230,224,.4); }
+
+.mod-corner {
+  position: absolute;
+  bottom: 24px; right: 28px;
+  font-size: 18px;
+  color: var(--accent);
+  opacity: 0;
+  transform: translate(4px,-4px);
+  transition: opacity .3s, transform .3s;
+}
+.mod:not(.mod--soon):hover .mod-corner { opacity: 1; transform: translate(0,0); }
+
+/* ── COMING SOON MODULE ── */
+.mod--soon {
+  cursor: not-allowed;
+  opacity: 0;
+  transform: translateY(16px);
+}
+.mod--soon .mod-title {
+  color: var(--muted);
+}
+.mod--soon .mod-index {
+  color: #2a2a2a;
+}
+
+.soon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Syne Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #333;
+  border: 1px solid #222;
+  padding: 4px 10px;
+  margin-bottom: 20px;
+}
+.soon-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: #333;
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.3; }
+  50%       { opacity: 1; }
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 28px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.foot-l {
+  font-family: 'Syne Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.foot-r {
+  font-family: 'Syne Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--border);
+}
+
+/* ── KEYFRAMES ── */
+@keyframes up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes grow {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  nav, .hero, .modules-wrap, footer { padding-left: 24px; padding-right: 24px; }
+  .section-div { margin: 0 24px; }
+  .hero-title { font-size: clamp(44px, 14vw, 72px); }
+  .modules-grid { grid-template-columns: 1fr; }
+  .hero-meta { gap: 28px; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-brand">IIMB · BBA</span>
+  <span class="nav-right">Term II</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">Advanced Statistics</div>
+  <h1 class="hero-title">
+    <span class="t1">Module</span>
+    <span class="t2">Summaries</span>
+    <span class="t3">Term II.</span>
+  </h1>
+  <div class="hero-line"></div>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-num">04</span>
+      <span class="meta-label">Modules</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-num">II</span>
+      <span class="meta-label">Term</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-num">∑</span>
+      <span class="meta-label">Stats</span>
+    </div>
+  </div>
+  <div class="hero-cta">
+    <a href="#modules" class="btn">
+      View Modules <span class="btn-arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<hr class="section-div">
+
+<!-- MODULES -->
+<section class="modules-wrap" id="modules">
+  <div class="sec-label">Modules</div>
+  <div class="modules-grid">
+
+    <!-- MODULE 1 — ACTIVE -->
+    <a href="module1.html" class="mod">
+      <div class="mod-index">01 / 04</div>
+      <div class="mod-title">Module 1</div>
+      <div class="mod-sub">Distributions &amp; Combinations</div>
+      <span class="mod-corner">↗</span>
+    </a>
+
+    <!-- MODULE 2 — COMING SOON -->
+    <div class="mod mod--soon">
+      <div class="soon-badge"><span class="soon-dot"></span> Coming Soon</div>
+      <div class="mod-index">02 / 04</div>
+      <div class="mod-title">Module 2</div>
+      <div class="mod-sub">Summary not yet available</div>
+    </div>
+
+    <!-- MODULE 3 — COMING SOON -->
+    <div class="mod mod--soon">
+      <div class="soon-badge"><span class="soon-dot"></span> Coming Soon</div>
+      <div class="mod-index">03 / 04</div>
+      <div class="mod-title">Module 3</div>
+      <div class="mod-sub">Summary not yet available</div>
+    </div>
+
+    <!-- MODULE 4 — COMING SOON -->
+    <div class="mod mod--soon">
+      <div class="soon-badge"><span class="soon-dot"></span> Coming Soon</div>
+      <div class="mod-index">04 / 04</div>
+      <div class="mod-title">Module 4</div>
+      <div class="mod-sub">Summary not yet available</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="foot-l">IIMB · Advanced Statistics · Term II</span>
+  <span class="foot-r">BBA Programme</span>
+</footer>
+
+<script>
+  // Cursor
+  const cur = document.getElementById('cur');
+  const ring = document.getElementById('cur-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function tick() {
+    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+    rx += (mx - rx) * .13; ry += (my - ry) * .13;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(tick);
+  })();
+
+  // Cursor expand on hover targets
+  document.querySelectorAll('.mod:not(.mod--soon), .btn').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('ring-expand'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('ring-expand'));
+  });
+
+  // Scroll reveal for module cards
+  const mods = document.querySelectorAll('.mod');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  mods.forEach(m => io.observe(m));
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a =>
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    })
+  );
+</script>
+</body>
+</html>
